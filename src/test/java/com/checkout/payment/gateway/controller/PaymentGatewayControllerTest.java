@@ -30,6 +30,7 @@ class PaymentGatewayControllerTest {
   @Nested
   @DisplayName("GET /payment/{id}")
   class GetPaymentById {
+
     @Test
     void whenPaymentWithIdExistThenCorrectPaymentIsReturned() throws Exception {
       PaymentResponse payment = new PaymentResponse();
@@ -57,7 +58,8 @@ class PaymentGatewayControllerTest {
     void whenGetPaymentWithIdDoesNotExistThen404IsReturned() throws Exception {
       UUID nonExistingId = UUID.randomUUID();
 
-      when(paymentGatewayService.getPaymentById(nonExistingId)).thenThrow(new PaymentNotFoundException("Payment not found"));
+      when(paymentGatewayService.getPaymentById(nonExistingId)).thenThrow(
+          new PaymentNotFoundException("Payment not found"));
 
       mvc.perform(MockMvcRequestBuilders.get("/payment/" + nonExistingId))
           .andExpect(status().isNotFound())
@@ -68,7 +70,8 @@ class PaymentGatewayControllerTest {
     void whenGetPaymentWithInvalidIdThen400IsReturned() throws Exception {
       mvc.perform(MockMvcRequestBuilders.get("/payment/invalid-uuid"))
           .andExpect(status().isBadRequest())
-          .andExpect(jsonPath("$.message").value("Invalid type for parameter 'id'. Expected type: UUID."));
+          .andExpect(
+              jsonPath("$.message").value("Invalid type for parameter 'id'. Expected type: UUID."));
     }
   }
 }

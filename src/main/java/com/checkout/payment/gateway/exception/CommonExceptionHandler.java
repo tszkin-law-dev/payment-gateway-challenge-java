@@ -22,11 +22,14 @@ public class CommonExceptionHandler {
   }
 
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-  public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex) {
+  public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(
+      MethodArgumentTypeMismatchException ex) {
     LOG.error("Exception happened", ex);
     String paramName = ex.getName();
-    String requiredType = ex.getRequiredType() != null ? ex.getRequiredType().getSimpleName() : "unknown";
-    String message = String.format("Invalid type for parameter '%s'. Expected type: %s.", paramName, requiredType);
+    String requiredType =
+        ex.getRequiredType() != null ? ex.getRequiredType().getSimpleName() : "unknown";
+    String message = String.format("Invalid type for parameter '%s'. Expected type: %s.", paramName,
+        requiredType);
     return new ResponseEntity<>(new ErrorResponse(message),
         HttpStatus.BAD_REQUEST);
   }
