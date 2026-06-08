@@ -57,8 +57,9 @@ class PaymentGatewayServiceTest {
       UUID nonExistingId = UUID.randomUUID();
       when(paymentsRepository.get(nonExistingId)).thenReturn(Optional.empty());
 
-      assertThrows(PaymentNotFoundException.class,
+      PaymentNotFoundException exception = assertThrows(PaymentNotFoundException.class,
           () -> paymentGatewayService.getPaymentById(nonExistingId));
+      assertEquals("Payment not found", exception.getMessage());
       verify(paymentsRepository, times(1)).get(nonExistingId);
     }
   }
