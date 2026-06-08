@@ -52,6 +52,13 @@ class PaymentGatewayControllerTest {
   void whenPaymentWithIdDoesNotExistThen404IsReturned() throws Exception {
     mvc.perform(MockMvcRequestBuilders.get("/payment/" + UUID.randomUUID()))
         .andExpect(status().isNotFound())
-        .andExpect(jsonPath("$.message").value("Page not found"));
+        .andExpect(jsonPath("$.message").value("Payment not found"));
+  }
+
+  @Test
+  void whenGetPaymentWithInvalidIdThen400IsReturned() throws Exception {
+    mvc.perform(MockMvcRequestBuilders.get("/payment/invalid-uuid"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.message").value("Invalid value for parameter 'id'. Expected type: UUID."));
   }
 }
