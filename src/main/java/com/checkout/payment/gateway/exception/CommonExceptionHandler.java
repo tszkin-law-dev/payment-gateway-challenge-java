@@ -26,7 +26,7 @@ public class CommonExceptionHandler {
     LOG.error("Exception happened", ex);
     String paramName = ex.getName();
     String requiredType = ex.getRequiredType() != null ? ex.getRequiredType().getSimpleName() : "unknown";
-    String message = String.format("Invalid value for parameter '%s'. Expected type: %s.", paramName, requiredType);
+    String message = String.format("Invalid type for parameter '%s'. Expected type: %s.", paramName, requiredType);
     return new ResponseEntity<>(new ErrorResponse(message),
         HttpStatus.BAD_REQUEST);
   }

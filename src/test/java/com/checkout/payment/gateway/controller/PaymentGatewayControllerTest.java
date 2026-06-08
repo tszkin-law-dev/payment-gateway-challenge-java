@@ -59,6 +59,6 @@ class PaymentGatewayControllerTest {
   void whenGetPaymentWithInvalidIdThen400IsReturned() throws Exception {
     mvc.perform(MockMvcRequestBuilders.get("/payment/invalid-uuid"))
         .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.message").value("Invalid value for parameter 'id'. Expected type: UUID."));
+        .andExpect(jsonPath("$.message").value("Invalid type for parameter 'id'. Expected type: UUID."));
   }
 }
