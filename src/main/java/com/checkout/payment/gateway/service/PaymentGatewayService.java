@@ -27,7 +27,7 @@ public class PaymentGatewayService {
   }
 
   public PaymentResponse processPayment(PostPaymentRequest paymentRequest) {
-    PaymentResponse paymentResponse = new PaymentResponse();
+    PaymentResponse paymentResponse = PaymentResponse.builder().build();
     return paymentResponse;
   }
 }

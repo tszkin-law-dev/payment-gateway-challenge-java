@@ -14,10 +14,10 @@ public class ExpiryDateValidator implements
       return true;
     }
 
-    int expiryMonth = request.getExpiryMonth();
-    int expiryYear = request.getExpiryYear();
+    Integer expiryMonth = request.getExpiryMonth();
+    Integer expiryYear = request.getExpiryYear();
 
-    if (expiryMonth == 0 || expiryYear == 0) {
+    if (expiryMonth == null || expiryYear == null) {
       return true;
     }
 

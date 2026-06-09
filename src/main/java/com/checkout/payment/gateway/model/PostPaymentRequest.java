@@ -8,8 +8,17 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.ToString;
+import lombok.extern.jackson.Jacksonized;
+
 import java.io.Serializable;
 
+@Getter
+@Builder(toBuilder = true)
+@Jacksonized
+@ToString(exclude = {"cardNumber", "cvv"})
 @ValidExpiryDate
 public class PostPaymentRequest implements Serializable {
 
@@ -22,11 +31,11 @@ public class PostPaymentRequest implements Serializable {
   @NotNull(message = "Expiry month is required")
   @Min(value = 1, message = "Expiry month must be between 1 and 12")
   @Max(value = 12, message = "Expiry month must be between 1 and 12")
-  private int expiryMonth;
+  private Integer expiryMonth;
 
   @JsonProperty("expiry_year")
   @NotNull(message = "Expiry year is required")
-  private int expiryYear;
+  private Integer expiryYear;
 
   @NotBlank(message = "Currency is required")
   @Size(min = 3, max = 3, message = "Currency must be a 3-letter ISO code")
@@ -35,72 +44,14 @@ public class PostPaymentRequest implements Serializable {
 
   @NotNull(message = "Amount is required")
   @Min(value = 1, message = "Amount must be a positive integer")
-  private int amount;
+  private Integer amount;
 
   @NotBlank(message = "CVV is required")
   @Pattern(regexp = "^\\d{3,4}$", message = "CVV must be 3 or 4 digits")
   private String cvv;
 
-  public String getCardNumber() {
-    return cardNumber;
-  }
-
-  public void setCardNumber(String cardNumber) {
-    this.cardNumber = cardNumber;
-  }
-
-  public int getExpiryMonth() {
-    return expiryMonth;
-  }
-
-  public void setExpiryMonth(int expiryMonth) {
-    this.expiryMonth = expiryMonth;
-  }
-
-  public int getExpiryYear() {
-    return expiryYear;
-  }
-
-  public void setExpiryYear(int expiryYear) {
-    this.expiryYear = expiryYear;
-  }
-
-  public String getCurrency() {
-    return currency;
-  }
-
-  public void setCurrency(String currency) {
-    this.currency = currency;
-  }
-
-  public int getAmount() {
-    return amount;
-  }
-
-  public void setAmount(int amount) {
-    this.amount = amount;
-  }
-
-  public String getCvv() {
-    return cvv;
-  }
-
-  public void setCvv(String cvv) {
-    this.cvv = cvv;
-  }
-
   @JsonProperty("expiry_date")
   public String getExpiryDate() {
     return String.format("%d/%d", expiryMonth, expiryYear);
-  }
-
-  @Override
-  public String toString() {
-    return "PostPaymentRequest{" +
-        ", expiryMonth=" + expiryMonth +
-        ", expiryYear=" + expiryYear +
-        ", currency='" + currency + '\'' +
-        ", amount=" + amount +
-        '}';
   }
 }
