@@ -38,8 +38,7 @@ public class PostPaymentRequest implements Serializable {
   private Integer expiryYear;
 
   @NotBlank(message = "Currency is required")
-  @Size(min = 3, max = 3, message = "Currency must be a 3-letter ISO code")
-  @Pattern(regexp = "GBP|USD|EUR")
+  @Pattern(regexp = "GBP|USD|EUR", message = "Currency must be one of the following: GBP, USD, EUR")
   private String currency;
 
   @NotNull(message = "Amount is required")

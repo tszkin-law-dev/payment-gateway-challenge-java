@@ -14,7 +14,7 @@ import java.lang.annotation.Target;
 @Documented
 public @interface ValidExpiryDate {
 
-  String message() default "Card expiry date must be in the future";
+  String message() default "Expiry date must be in the future";
 
   Class<?>[] groups() default {};
 
