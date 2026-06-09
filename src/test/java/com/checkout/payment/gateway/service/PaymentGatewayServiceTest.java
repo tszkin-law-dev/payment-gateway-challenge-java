@@ -1,9 +1,17 @@
 package com.checkout.payment.gateway.service;
 
-import com.checkout.payment.gateway.enums.PaymentStatus;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.checkout.payment.gateway.exception.PaymentNotFoundException;
 import com.checkout.payment.gateway.model.PaymentResponse;
 import com.checkout.payment.gateway.repository.PaymentsRepository;
+import com.checkout.payment.gateway.util.TestData;
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -11,14 +19,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import java.util.Optional;
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class PaymentGatewayServiceTest {
@@ -35,14 +35,7 @@ class PaymentGatewayServiceTest {
 
     @Test
     void whenGetPaymentByIdWithExistingIdThenPaymentIsReturned() {
-      PaymentResponse expected = new PaymentResponse();
-      expected.setId(UUID.randomUUID());
-      expected.setAmount(10);
-      expected.setCurrency("USD");
-      expected.setStatus(PaymentStatus.AUTHORIZED);
-      expected.setExpiryMonth(12);
-      expected.setExpiryYear(2024);
-      expected.setCardNumberLastFour(4321);
+      PaymentResponse expected = TestData.validPaymentResponse();
 
       when(paymentsRepository.get(expected.getId())).thenReturn(Optional.of(expected));
 

@@ -5,10 +5,10 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.checkout.payment.gateway.enums.PaymentStatus;
 import com.checkout.payment.gateway.exception.PaymentNotFoundException;
 import com.checkout.payment.gateway.model.PaymentResponse;
 import com.checkout.payment.gateway.service.PaymentGatewayService;
+import com.checkout.payment.gateway.util.TestData;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -33,25 +33,18 @@ class PaymentGatewayControllerTest {
 
     @Test
     void whenPaymentWithIdExistThenCorrectPaymentIsReturned() throws Exception {
-      PaymentResponse payment = new PaymentResponse();
-      payment.setId(UUID.randomUUID());
-      payment.setAmount(10);
-      payment.setCurrency("USD");
-      payment.setStatus(PaymentStatus.AUTHORIZED);
-      payment.setExpiryMonth(12);
-      payment.setExpiryYear(2024);
-      payment.setCardNumberLastFour(4321);
+      PaymentResponse expected = TestData.validPaymentResponse();
 
-      when(paymentGatewayService.getPaymentById(payment.getId())).thenReturn(payment);
+      when(paymentGatewayService.getPaymentById(expected.getId())).thenReturn(expected);
 
-      mvc.perform(MockMvcRequestBuilders.get("/payment/" + payment.getId()))
+      mvc.perform(MockMvcRequestBuilders.get("/payment/" + expected.getId()))
           .andExpect(status().isOk())
-          .andExpect(jsonPath("$.status").value(payment.getStatus().getName()))
-          .andExpect(jsonPath("$.cardNumberLastFour").value(payment.getCardNumberLastFour()))
-          .andExpect(jsonPath("$.expiryMonth").value(payment.getExpiryMonth()))
-          .andExpect(jsonPath("$.expiryYear").value(payment.getExpiryYear()))
-          .andExpect(jsonPath("$.currency").value(payment.getCurrency()))
-          .andExpect(jsonPath("$.amount").value(payment.getAmount()));
+          .andExpect(jsonPath("$.status").value(expected.getStatus().getName()))
+          .andExpect(jsonPath("$.cardNumberLastFour").value(expected.getCardNumberLastFour()))
+          .andExpect(jsonPath("$.expiryMonth").value(expected.getExpiryMonth()))
+          .andExpect(jsonPath("$.expiryYear").value(expected.getExpiryYear()))
+          .andExpect(jsonPath("$.currency").value(expected.getCurrency()))
+          .andExpect(jsonPath("$.amount").value(expected.getAmount()));
     }
 
     @Test
