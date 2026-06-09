@@ -26,7 +26,8 @@ public class PaymentGatewayService {
         .orElseThrow(() -> new PaymentNotFoundException("Payment not found"));
   }
 
-  public UUID processPayment(PostPaymentRequest paymentRequest) {
-    return UUID.randomUUID();
+  public PaymentResponse processPayment(PostPaymentRequest paymentRequest) {
+    PaymentResponse paymentResponse = new PaymentResponse();
+    return paymentResponse;
   }
 }
