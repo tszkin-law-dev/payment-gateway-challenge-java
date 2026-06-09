@@ -3,8 +3,8 @@ package com.checkout.payment.gateway.util;
 import com.checkout.payment.gateway.enums.PaymentStatus;
 import com.checkout.payment.gateway.model.PaymentResponse;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
-import lombok.experimental.UtilityClass;
 import java.util.UUID;
+import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class TestData {
