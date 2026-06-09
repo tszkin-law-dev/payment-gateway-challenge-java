@@ -122,7 +122,8 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
-          .andExpect(jsonPath("$.message").value("Card number must contain only between 14 and 19 digits"));
+          .andExpect(jsonPath("$.message").value(
+              "Card number must contain only between 14 and 19 digits"));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -210,7 +211,8 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
-          .andExpect(jsonPath("$.message").value("Currency must be one of the following: GBP, USD, EUR"));
+          .andExpect(
+              jsonPath("$.message").value("Currency must be one of the following: GBP, USD, EUR"));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
