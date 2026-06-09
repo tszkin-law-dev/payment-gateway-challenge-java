@@ -113,4 +113,15 @@ public class TestData {
         .build();
   }
 
+  public PostPaymentRequest multipleValidationErrorsPostPaymentRequest() {
+    return validPostPaymentRequest().toBuilder()
+        .cardNumber("123abc")
+        .cvv("12ab")
+        .expiryMonth(13)
+        .expiryYear(2000)
+        .currency("ABC")
+        .amount(0)
+        .build();
+  }
+
 }

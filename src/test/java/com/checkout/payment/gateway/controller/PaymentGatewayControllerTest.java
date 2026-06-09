@@ -1,6 +1,7 @@
 package com.checkout.payment.gateway.controller;
 
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -236,6 +237,22 @@ class PaymentGatewayControllerTest {
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("Amount must be a positive integer"));
 
+      verify(paymentGatewayService, never()).processPayment(any());
+    }
+
+    @Test
+    void whenMultipleValidationErrorsThen400AndAllErrorMessagesReturned() throws Exception {
+      PostPaymentRequest req = TestData.multipleValidationErrorsPostPaymentRequest();
+
+      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+              .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.message",
+              containsString("Card number must contain only between 14 and 19 digits")))
+          .andExpect(jsonPath("$.message", containsString("Expiry month must be between 1 and 12")))
+          .andExpect(jsonPath("$.message",
+              containsString("Currency must be one of the following: GBP, USD, EUR")))
+          .andExpect(jsonPath("$.message", containsString("CVV must be 3 or 4 digits")))
+          .andExpect(jsonPath("$.message", containsString("Amount must be a positive integer")));
       verify(paymentGatewayService, never()).processPayment(any());
     }
 
