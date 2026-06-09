@@ -1,5 +1,6 @@
 package com.checkout.payment.gateway.model;
 
+import com.checkout.payment.gateway.validation.ValidExpiryDate;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -9,6 +10,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 
+@ValidExpiryDate
 public class PostPaymentRequest implements Serializable {
 
   @JsonProperty("card_number")
@@ -24,7 +26,6 @@ public class PostPaymentRequest implements Serializable {
 
   @JsonProperty("expiry_year")
   @NotNull(message = "Expiry year is required")
-  @Min(value = 2024, message = "Expiry year must be 2024 or later")
   private int expiryYear;
 
   @NotBlank(message = "Currency is required")
