@@ -34,7 +34,7 @@ public class PaymentGatewayService {
   public PaymentResponse processPayment(PostPaymentRequest request) {
     BankResponse bankResponse = bankClient.processPayment(request);
 
-    PaymentStatus status = bankResponse.getAuthorized() ? PaymentStatus.AUTHORIZED : PaymentStatus.DECLINED;
+    String status = bankResponse.getAuthorized() ? PaymentStatus.AUTHORIZED.getName() : PaymentStatus.DECLINED.getName();
 
     PaymentResponse response = PaymentResponse.builder()
         .id(UUID.randomUUID())

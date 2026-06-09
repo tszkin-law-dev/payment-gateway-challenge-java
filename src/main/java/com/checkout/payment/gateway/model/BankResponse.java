@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.ToString;
+import java.util.UUID;
 
 @Getter
 @Builder(toBuilder = true)
@@ -13,5 +14,5 @@ public class BankResponse {
   private Boolean authorized;
 
   @JsonProperty("authorization_code")
-  private String authorizationCode;
+  private UUID authorizationCode;
 }

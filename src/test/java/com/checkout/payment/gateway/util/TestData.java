@@ -1,6 +1,7 @@
 package com.checkout.payment.gateway.util;
 
 import com.checkout.payment.gateway.enums.PaymentStatus;
+import com.checkout.payment.gateway.model.BankResponse;
 import com.checkout.payment.gateway.model.PaymentResponse;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
 import java.util.UUID;
@@ -16,11 +17,12 @@ public class TestData {
   public static final String VALID_CURRENCY = "USD";
   public static final Integer VALID_AMOUNT = 1000;
   public static final UUID VALID_PAYMENT_ID = UUID.randomUUID();
+  public static final UUID AUTHORIZATION_CODE = UUID.randomUUID();
 
   public PaymentResponse validPaymentResponse() {
     return PaymentResponse.builder()
         .id(VALID_PAYMENT_ID)
-        .status(PaymentStatus.AUTHORIZED)
+        .status(PaymentStatus.AUTHORIZED.getName())
         .cardNumberLastFour(VALID_CARD_NUMBER.substring(VALID_CARD_NUMBER.length() - 4))
         .expiryMonth(VALID_EXPIRY_MONTH)
         .expiryYear(VALID_EXPIRY_YEAR)
@@ -121,6 +123,19 @@ public class TestData {
         .expiryYear(2000)
         .currency("ABC")
         .amount(0)
+        .build();
+  }
+
+  public BankResponse authorizedBankResponse() {
+    return BankResponse.builder()
+        .authorized(true)
+        .authorizationCode(AUTHORIZATION_CODE)
+        .build();
+  }
+
+  public BankResponse declinedBankResponse() {
+    return BankResponse.builder()
+        .authorized(false)
         .build();
   }
 

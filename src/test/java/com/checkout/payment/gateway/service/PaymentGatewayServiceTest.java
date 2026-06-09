@@ -1,13 +1,21 @@
 package com.checkout.payment.gateway.service;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.checkout.payment.gateway.client.BankClient;
+import com.checkout.payment.gateway.enums.PaymentStatus;
+import com.checkout.payment.gateway.exception.BankUnavailableException;
 import com.checkout.payment.gateway.exception.PaymentNotFoundException;
+import com.checkout.payment.gateway.model.BankResponse;
 import com.checkout.payment.gateway.model.PaymentResponse;
+import com.checkout.payment.gateway.model.PostPaymentRequest;
 import com.checkout.payment.gateway.repository.PaymentsRepository;
 import com.checkout.payment.gateway.util.TestData;
 import java.util.Optional;
@@ -19,12 +27,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.client.RestClientException;
 
 @ExtendWith(MockitoExtension.class)
 class PaymentGatewayServiceTest {
 
   @Mock
   private PaymentsRepository paymentsRepository;
+
+  @Mock
+  private BankClient bankClient;
 
   @InjectMocks
   private PaymentGatewayService paymentGatewayService;
@@ -54,6 +66,85 @@ class PaymentGatewayServiceTest {
           () -> paymentGatewayService.getPaymentById(nonExistingId));
       assertEquals("Payment not found", exception.getMessage());
       verify(paymentsRepository, times(1)).get(nonExistingId);
+    }
+  }
+
+  @Nested
+  @DisplayName("processPayment")
+  class ProcessPayment {
+
+    @Test
+    void whenBankReturnsAuthorizedThenPaymentIsProcessedWithAuthorizedStatus() {
+      PostPaymentRequest request = TestData.validPostPaymentRequest();
+      BankResponse bankResponse = TestData.authorizedBankResponse();
+
+      when(bankClient.processPayment(request)).thenReturn(bankResponse);
+
+      PaymentResponse result = paymentGatewayService.processPayment(request);
+
+      assertThat(result.getId()).isNotNull();
+      assertEquals(PaymentStatus.AUTHORIZED.getName(), result.getStatus());
+      assertEquals(request.getCardNumber().substring(request.getCardNumber().length() - 4),
+          result.getCardNumberLastFour());
+      assertEquals(request.getExpiryMonth(), result.getExpiryMonth());
+      assertEquals(request.getExpiryYear(), result.getExpiryYear());
+      assertEquals(request.getCurrency(), result.getCurrency());
+      assertEquals(request.getAmount(), result.getAmount());
+
+      verify(bankClient, times(1)).processPayment(request);
+      verify(paymentsRepository, times(1)).add(result);
+    }
+
+    @Test
+    void whenBankReturnsDeclinedThenPaymentIsProcessedWithDeclinedStatus() {
+      PostPaymentRequest request = TestData.validPostPaymentRequest();
+      BankResponse bankResponse = TestData.declinedBankResponse();
+
+      when(bankClient.processPayment(request)).thenReturn(bankResponse);
+
+      PaymentResponse result = paymentGatewayService.processPayment(request);
+
+      assertThat(result.getId()).isNotNull();
+      assertEquals(PaymentStatus.DECLINED.getName(), result.getStatus());
+      assertEquals(request.getCardNumber().substring(request.getCardNumber().length() - 4),
+          result.getCardNumberLastFour());
+      assertEquals(request.getExpiryMonth(), result.getExpiryMonth());
+      assertEquals(request.getExpiryYear(), result.getExpiryYear());
+      assertEquals(request.getCurrency(), result.getCurrency());
+      assertEquals(request.getAmount(), result.getAmount());
+
+      verify(bankClient, times(1)).processPayment(request);
+      verify(paymentsRepository, times(1)).add(result);
+    }
+
+    @Test
+    void whenBankClientThrowsUnavailableExceptionThenBankUnavailableExceptionIsThrown() {
+      PostPaymentRequest request = TestData.validPostPaymentRequest();
+
+      when(bankClient.processPayment(request)).thenThrow(
+          new BankUnavailableException("Bank API is currently unavailable"));
+
+      BankUnavailableException ex = assertThrows(BankUnavailableException.class,
+          () -> paymentGatewayService.processPayment(request));
+      assertEquals("Bank API is currently unavailable", ex.getMessage());
+
+      verify(bankClient, times(1)).processPayment(request);
+      verify(paymentsRepository, never()).add(any());
+    }
+
+    @Test
+    void whenBankClientThrowsRestClientExceptionThenBankUnavailableExceptionIsThrown() {
+      PostPaymentRequest request = TestData.validPostPaymentRequest();
+
+      when(bankClient.processPayment(request)).thenThrow(
+          new RestClientException("Bank API is currently unavailable"));
+
+      RestClientException ex = assertThrows(RestClientException.class,
+          () -> paymentGatewayService.processPayment(request));
+      assertEquals("Bank API is currently unavailable", ex.getMessage());
+
+      verify(bankClient, times(1)).processPayment(request);
+      verify(paymentsRepository, never()).add(any());
     }
   }
 }

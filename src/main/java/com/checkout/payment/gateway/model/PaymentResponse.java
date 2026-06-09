@@ -12,7 +12,7 @@ import java.util.UUID;
 public class PaymentResponse {
 
   private UUID id;
-  private PaymentStatus status;
+  private String status;
   private String cardNumberLastFour;
   private Integer expiryMonth;
   private Integer expiryYear;

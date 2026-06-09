@@ -50,7 +50,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(get("/payment/" + expected.getId())).andExpect(status().isOk())
           .andExpect(jsonPath("$.id").value(expected.getId().toString()))
-          .andExpect(jsonPath("$.status").value(expected.getStatus().getName()))
+          .andExpect(jsonPath("$.status").value(expected.getStatus()))
           .andExpect(jsonPath("$.cardNumberLastFour").value(expected.getCardNumberLastFour()))
           .andExpect(jsonPath("$.expiryMonth").value(expected.getExpiryMonth()))
           .andExpect(jsonPath("$.expiryYear").value(expected.getExpiryYear()))
@@ -96,7 +96,7 @@ class PaymentGatewayControllerTest {
       mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isCreated())
           .andExpect(jsonPath("$.id").value(expected.getId().toString()))
-          .andExpect(jsonPath("$.status").value(expected.getStatus().getName()))
+          .andExpect(jsonPath("$.status").value(expected.getStatus()))
           .andExpect(jsonPath("$.cardNumberLastFour").value(expected.getCardNumberLastFour()))
           .andExpect(jsonPath("$.expiryMonth").value(expected.getExpiryMonth()))
           .andExpect(jsonPath("$.expiryYear").value(expected.getExpiryYear()))
