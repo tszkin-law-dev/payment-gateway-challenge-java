@@ -49,4 +49,18 @@ public class CommonExceptionHandler {
     return new ResponseEntity<>(new ErrorResponse(message),
         HttpStatus.BAD_REQUEST);
   }
+
+  @ExceptionHandler(BankUnavailableException.class)
+  public ResponseEntity<ErrorResponse> handleBankUnavailableException(BankUnavailableException ex) {
+    LOG.error("Exception happened", ex);
+    return new ResponseEntity<>(new ErrorResponse(ex.getMessage()),
+        HttpStatus.SERVICE_UNAVAILABLE);
+  }
+
+  @ExceptionHandler(InvalidBankRequestException.class)
+  public ResponseEntity<ErrorResponse> handleInvalidBankRequestException(InvalidBankRequestException ex) {
+    LOG.error("Exception happened", ex);
+    return new ResponseEntity<>(new ErrorResponse(ex.getMessage()),
+        HttpStatus.INTERNAL_SERVER_ERROR);
+  }
 }
