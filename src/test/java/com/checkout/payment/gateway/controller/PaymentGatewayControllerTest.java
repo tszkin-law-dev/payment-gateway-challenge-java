@@ -31,6 +31,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @WebMvcTest(PaymentGatewayController.class)
 class PaymentGatewayControllerTest {
 
+  private static final String BASE_URL = "/api/payment";
+
   @Autowired
   private MockMvc mvc;
   @Autowired
@@ -39,8 +41,8 @@ class PaymentGatewayControllerTest {
   private PaymentGatewayService paymentGatewayService;
 
   @Nested
-  @DisplayName("GET /payment/{id}")
-  class GetPaymentById {
+  @DisplayName("GET /api/payment/{id}")
+  class GetPaymentEventById {
 
     @Test
     void whenRequestPaymentIdExistThen200AndPaymentReturned() throws Exception {
@@ -48,7 +50,7 @@ class PaymentGatewayControllerTest {
 
       when(paymentGatewayService.getPaymentById(expected.getId())).thenReturn(expected);
 
-      mvc.perform(get("/payment/" + expected.getId())).andExpect(status().isOk())
+      mvc.perform(get(BASE_URL + "/" + expected.getId())).andExpect(status().isOk())
           .andExpect(jsonPath("$.id").value(expected.getId().toString()))
           .andExpect(jsonPath("$.status").value(expected.getStatus()))
           .andExpect(jsonPath("$.cardNumberLastFour").value(expected.getCardNumberLastFour()))
@@ -67,7 +69,7 @@ class PaymentGatewayControllerTest {
       when(paymentGatewayService.getPaymentById(nonExistingId)).thenThrow(
           new PaymentNotFoundException("Payment not found"));
 
-      mvc.perform(get("/payment/" + nonExistingId)).andExpect(status().isNotFound())
+      mvc.perform(get(BASE_URL + "/" + nonExistingId)).andExpect(status().isNotFound())
           .andExpect(jsonPath("$.message").value("Payment not found"));
 
       verify(paymentGatewayService, times(1)).getPaymentById(nonExistingId);
@@ -75,7 +77,7 @@ class PaymentGatewayControllerTest {
 
     @Test
     void whenGetPaymentWithInvalidIdThen400AndServiceNotCalled() throws Exception {
-      mvc.perform(get("/payment/invalid-uuid")).andExpect(status().isBadRequest()).andExpect(
+      mvc.perform(get(BASE_URL + "/invalid-uuid")).andExpect(status().isBadRequest()).andExpect(
           jsonPath("$.message").value("Invalid type for parameter 'id'. Expected type: UUID."));
 
       verify(paymentGatewayService, never()).getPaymentById(any());
@@ -83,7 +85,7 @@ class PaymentGatewayControllerTest {
   }
 
   @Nested
-  @DisplayName("POST /payment")
+  @DisplayName("POST /api/payment")
   class PostPayment {
 
     @Test
@@ -93,7 +95,7 @@ class PaymentGatewayControllerTest {
 
       when(paymentGatewayService.processPayment(any())).thenReturn(expected);
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isCreated())
           .andExpect(jsonPath("$.id").value(expected.getId().toString()))
           .andExpect(jsonPath("$.status").value(expected.getStatus()))
@@ -110,7 +112,7 @@ class PaymentGatewayControllerTest {
     void whenMissingCardNumberThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.missingCardNumberPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("Card number is required"));
 
@@ -121,7 +123,7 @@ class PaymentGatewayControllerTest {
     void whenInvalidCardNumberThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.invalidCardNumberPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value(
               "Card number must contain only between 14 and 19 digits"));
@@ -133,7 +135,7 @@ class PaymentGatewayControllerTest {
     void whenMissingCvvThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.missingCvvPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("CVV is required"));
 
@@ -144,7 +146,7 @@ class PaymentGatewayControllerTest {
     void whenInvalidCvvThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.invalidCvvPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("CVV must be 3 or 4 digits"));
 
@@ -155,7 +157,7 @@ class PaymentGatewayControllerTest {
     void whenMissingExpiryMonthThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.missingExpiryMonthPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("Expiry month is required"));
 
@@ -166,7 +168,7 @@ class PaymentGatewayControllerTest {
     void whenInvalidExpiryMonthThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.invalidExpiryMonthPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("Expiry month must be between 1 and 12"));
 
@@ -177,7 +179,7 @@ class PaymentGatewayControllerTest {
     void whenMissingExpiryYearThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.missingExpiryYearPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("Expiry year is required"));
 
@@ -188,7 +190,7 @@ class PaymentGatewayControllerTest {
     void whenExpiryInPastThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.invalidExpiryDatePostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("Expiry date must be in the future"));
 
@@ -199,7 +201,7 @@ class PaymentGatewayControllerTest {
     void whenMissingCurrencyThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.missingCurrencyPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("Currency is required"));
 
@@ -210,7 +212,7 @@ class PaymentGatewayControllerTest {
     void whenInvalidCurrencyThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.invalidCurrencyPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(
               jsonPath("$.message").value("Currency must be one of the following: GBP, USD, EUR"));
@@ -222,7 +224,7 @@ class PaymentGatewayControllerTest {
     void whenMissingAmountThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.missingAmountPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("Amount is required"));
 
@@ -233,7 +235,7 @@ class PaymentGatewayControllerTest {
     void whenInvalidAmountThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.invalidAmountPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message").value("Amount must be a positive integer"));
 
@@ -244,7 +246,7 @@ class PaymentGatewayControllerTest {
     void whenMultipleValidationErrorsThen400AndAllErrorMessagesReturned() throws Exception {
       PostPaymentRequest req = TestData.multipleValidationErrorsPostPaymentRequest();
 
-      mvc.perform(post("/payment").contentType(MediaType.APPLICATION_JSON)
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.message",
               containsString("Card number must contain only between 14 and 19 digits")))

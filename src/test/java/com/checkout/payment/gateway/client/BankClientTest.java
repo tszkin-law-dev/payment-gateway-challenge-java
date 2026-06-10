@@ -54,7 +54,7 @@ class BankClientTest {
         .andExpect(content().json("""
             {
               "card_number": "4591228761000177",
-              "expiry_date": "6/2029",
+              "expiry_date": "06/2029",
               "currency": "USD",
               "amount": 1000,
               "cvv": "617"
