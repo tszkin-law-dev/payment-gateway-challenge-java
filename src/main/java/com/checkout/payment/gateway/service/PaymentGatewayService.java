@@ -4,8 +4,8 @@ import com.checkout.payment.gateway.client.BankClient;
 import com.checkout.payment.gateway.enums.PaymentStatus;
 import com.checkout.payment.gateway.exception.PaymentNotFoundException;
 import com.checkout.payment.gateway.model.BankResponse;
-import com.checkout.payment.gateway.model.PostPaymentRequest;
 import com.checkout.payment.gateway.model.PaymentResponse;
+import com.checkout.payment.gateway.model.PostPaymentRequest;
 import com.checkout.payment.gateway.repository.PaymentsRepository;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -26,7 +26,7 @@ public class PaymentGatewayService {
   }
 
   public PaymentResponse getPaymentById(UUID id) {
-    LOG.debug("Requesting access to to payment with ID {}", id);
+    LOG.debug("Requesting access to payment with ID {}", id);
     return paymentsRepository.get(id)
         .orElseThrow(() -> new PaymentNotFoundException("Payment not found"));
   }
@@ -34,7 +34,8 @@ public class PaymentGatewayService {
   public PaymentResponse processPayment(PostPaymentRequest request) {
     BankResponse bankResponse = bankClient.processPayment(request);
 
-    String status = bankResponse.getAuthorized() ? PaymentStatus.AUTHORIZED.getName() : PaymentStatus.DECLINED.getName();
+    String status = bankResponse.getAuthorized() ? PaymentStatus.AUTHORIZED.getName()
+        : PaymentStatus.DECLINED.getName();
 
     PaymentResponse response = PaymentResponse.builder()
         .id(UUID.randomUUID())

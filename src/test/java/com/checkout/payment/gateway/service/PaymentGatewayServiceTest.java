@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import com.checkout.payment.gateway.client.BankClient;
 import com.checkout.payment.gateway.enums.PaymentStatus;
 import com.checkout.payment.gateway.exception.BankUnavailableException;
+import com.checkout.payment.gateway.exception.InvalidBankRequestException;
 import com.checkout.payment.gateway.exception.PaymentNotFoundException;
 import com.checkout.payment.gateway.model.BankResponse;
 import com.checkout.payment.gateway.model.PaymentResponse;
@@ -27,7 +28,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.client.RestClientException;
 
 @ExtendWith(MockitoExtension.class)
 class PaymentGatewayServiceTest {
@@ -118,7 +118,22 @@ class PaymentGatewayServiceTest {
     }
 
     @Test
-    void whenBankClientThrowsUnavailableExceptionThenBankUnavailableExceptionIsThrown() {
+    void whenBankClientThrowsInvalidBankRequestExceptionThenExceptionIsPropagated() {
+      PostPaymentRequest request = TestData.validPostPaymentRequest();
+
+      when(bankClient.processPayment(request)).thenThrow(
+          new InvalidBankRequestException("Invalid request to bank API"));
+
+      InvalidBankRequestException ex = assertThrows(InvalidBankRequestException.class,
+          () -> paymentGatewayService.processPayment(request));
+      assertEquals("Invalid request to bank API", ex.getMessage());
+
+      verify(bankClient, times(1)).processPayment(request);
+      verify(paymentsRepository, never()).add(any());
+    }
+
+    @Test
+    void whenBankClientThrowsBankUnavailableExceptionFromServiceUnavailableThenExceptionIsPropagated() {
       PostPaymentRequest request = TestData.validPostPaymentRequest();
 
       when(bankClient.processPayment(request)).thenThrow(
@@ -133,15 +148,15 @@ class PaymentGatewayServiceTest {
     }
 
     @Test
-    void whenBankClientThrowsRestClientExceptionThenBankUnavailableExceptionIsThrown() {
+    void whenBankClientThrowsBankUnavailableExceptionFromFailedResourceAccessThenExceptionIsPropagated() {
       PostPaymentRequest request = TestData.validPostPaymentRequest();
 
       when(bankClient.processPayment(request)).thenThrow(
-          new RestClientException("Bank API is currently unavailable"));
+          new BankUnavailableException("Unable to reach bank API"));
 
-      RestClientException ex = assertThrows(RestClientException.class,
+      BankUnavailableException ex = assertThrows(BankUnavailableException.class,
           () -> paymentGatewayService.processPayment(request));
-      assertEquals("Bank API is currently unavailable", ex.getMessage());
+      assertEquals("Unable to reach bank API", ex.getMessage());
 
       verify(bankClient, times(1)).processPayment(request);
       verify(paymentsRepository, never()).add(any());
