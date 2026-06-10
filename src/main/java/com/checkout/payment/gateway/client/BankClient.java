@@ -28,9 +28,13 @@ public class BankClient {
   }
 
   public BankResponse processPayment(PostPaymentRequest request) {
-    BankRequest bankRequest = BankRequest.builder().cardNumber(request.getCardNumber())
-        .expiryDate(request.getExpiryDate()).currency(request.getCurrency())
-        .amount(request.getAmount()).cvv(request.getCvv()).build();
+    BankRequest bankRequest = BankRequest.builder()
+        .cardNumber(request.getCardNumber())
+        .expiryDate(request.getExpiryDate())
+        .currency(request.getCurrency())
+        .amount(request.getAmount())
+        .cvv(request.getCvv())
+        .build();
 
     HttpHeaders headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_JSON);
