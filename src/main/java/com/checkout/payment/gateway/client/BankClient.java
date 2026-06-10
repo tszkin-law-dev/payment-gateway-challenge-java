@@ -30,7 +30,7 @@ public class BankClient {
   public BankResponse processPayment(PostPaymentRequest request) {
     BankRequest bankRequest = BankRequest.builder()
         .cardNumber(request.getCardNumber())
-        .expiryDate(request.getExpiryDate())
+        .expiryDate(String.format("%02d/%d", request.getExpiryMonth(), request.getExpiryYear()))
         .currency(request.getCurrency())
         .amount(request.getAmount())
         .cvv(request.getCvv())

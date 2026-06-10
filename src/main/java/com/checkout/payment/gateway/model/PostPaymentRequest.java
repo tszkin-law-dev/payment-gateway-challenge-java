@@ -1,7 +1,6 @@
 package com.checkout.payment.gateway.model;
 
 import com.checkout.payment.gateway.validation.ValidExpiryDate;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -47,9 +46,4 @@ public class PostPaymentRequest implements Serializable {
   @NotBlank(message = "CVV is required")
   @Pattern(regexp = "^\\d{3,4}$", message = "CVV must be 3 or 4 digits")
   private String cvv;
-
-  @JsonIgnore
-  public String getExpiryDate() {
-    return String.format("%02d/%d", expiryMonth, expiryYear);
-  }
 }
