@@ -22,7 +22,7 @@ public class TestData {
   public PaymentResponse validPaymentResponse() {
     return PaymentResponse.builder()
         .id(VALID_PAYMENT_ID)
-        .status(PaymentStatus.AUTHORIZED.getName())
+        .status(PaymentStatus.AUTHORIZED)
         .cardNumberLastFour(VALID_CARD_NUMBER.substring(VALID_CARD_NUMBER.length() - 4))
         .expiryMonth(VALID_EXPIRY_MONTH)
         .expiryYear(VALID_EXPIRY_YEAR)

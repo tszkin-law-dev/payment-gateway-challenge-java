@@ -1,10 +1,10 @@
 package com.checkout.payment.gateway.model;
 
 import com.checkout.payment.gateway.enums.PaymentStatus;
+import java.util.UUID;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.ToString;
-import java.util.UUID;
 
 @Getter
 @Builder(toBuilder = true)
@@ -12,7 +12,7 @@ import java.util.UUID;
 public class PaymentResponse {
 
   private UUID id;
-  private String status;
+  private PaymentStatus status;
   private String cardNumberLastFour;
   private Integer expiryMonth;
   private Integer expiryYear;

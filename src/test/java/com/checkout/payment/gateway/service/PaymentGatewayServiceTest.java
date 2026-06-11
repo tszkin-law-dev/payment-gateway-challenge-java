@@ -83,7 +83,7 @@ class PaymentGatewayServiceTest {
       PaymentResponse result = paymentGatewayService.processPayment(request);
 
       assertThat(result.getId()).isNotNull();
-      assertEquals(PaymentStatus.AUTHORIZED.getName(), result.getStatus());
+      assertEquals(PaymentStatus.AUTHORIZED, result.getStatus());
       assertEquals(request.getCardNumber().substring(request.getCardNumber().length() - 4),
           result.getCardNumberLastFour());
       assertEquals(request.getExpiryMonth(), result.getExpiryMonth());
@@ -105,7 +105,7 @@ class PaymentGatewayServiceTest {
       PaymentResponse result = paymentGatewayService.processPayment(request);
 
       assertThat(result.getId()).isNotNull();
-      assertEquals(PaymentStatus.DECLINED.getName(), result.getStatus());
+      assertEquals(PaymentStatus.DECLINED, result.getStatus());
       assertEquals(request.getCardNumber().substring(request.getCardNumber().length() - 4),
           result.getCardNumberLastFour());
       assertEquals(request.getExpiryMonth(), result.getExpiryMonth());
