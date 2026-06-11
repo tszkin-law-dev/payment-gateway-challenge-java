@@ -140,6 +140,7 @@ class PaymentGatewayControllerTest {
     void whenRequestBodyIsEmptyThen400AndServiceNotCalled() throws Exception {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON))
           .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Invalid request body."));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -154,6 +155,7 @@ class PaymentGatewayControllerTest {
                     "card_number": "4591228761000177",
                   """))
           .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Invalid request body."));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -169,6 +171,7 @@ class PaymentGatewayControllerTest {
                   }
                   """))
           .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Invalid request body."));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -180,6 +183,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Card number is required"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -191,6 +195,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value(
               "Card number must contain only between 14 and 19 digits"));
 
@@ -203,6 +208,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("CVV is required"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -214,6 +220,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("CVV must be 3 or 4 digits"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -225,6 +232,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Expiry month is required"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -236,6 +244,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Expiry month must be between 1 and 12"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -247,6 +256,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Expiry year is required"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -258,6 +268,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Expiry year must be between 2000 and 2099"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -269,6 +280,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Expiry date must not be in the past"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -280,6 +292,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Currency is required"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -291,6 +304,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(
               jsonPath("$.message").value("Currency must be one of the following: GBP, USD, EUR"));
 
@@ -303,6 +317,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Amount is required"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -314,6 +329,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message").value("Amount must be a positive integer"));
 
       verify(paymentGatewayService, never()).processPayment(any());
@@ -325,6 +341,7 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value("Rejected"))
           .andExpect(jsonPath("$.message",
               containsString("Card number must contain only between 14 and 19 digits")))
           .andExpect(jsonPath("$.message", containsString("Expiry month must be between 1 and 12")))

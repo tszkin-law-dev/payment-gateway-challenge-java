@@ -44,7 +44,7 @@ public class CommonExceptionHandler {
     String message = ex.getBindingResult().getAllErrors().stream()
         .map(ObjectError::getDefaultMessage).filter(Objects::nonNull)
         .collect(Collectors.joining(" | "));
-    return new ResponseEntity<>(new ErrorResponse(message), HttpStatus.BAD_REQUEST);
+    return new ResponseEntity<>(ErrorResponse.rejected(message), HttpStatus.BAD_REQUEST);
   }
 
   @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -52,7 +52,7 @@ public class CommonExceptionHandler {
       HttpMessageNotReadableException ex) {
     LOG.error("Exception happened", ex);
     String message = "Invalid request body.";
-    return new ResponseEntity<>(new ErrorResponse(message), HttpStatus.BAD_REQUEST);
+    return new ResponseEntity<>(ErrorResponse.rejected(message), HttpStatus.BAD_REQUEST);
   }
 
   @ExceptionHandler(BankUnavailableException.class)
