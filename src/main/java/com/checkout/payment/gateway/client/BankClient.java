@@ -5,6 +5,8 @@ import com.checkout.payment.gateway.exception.InvalidBankRequestException;
 import com.checkout.payment.gateway.model.BankRequest;
 import com.checkout.payment.gateway.model.BankResponse;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -18,6 +20,8 @@ import org.springframework.web.client.RestTemplate;
 
 @Component
 public class BankClient {
+
+  private static final Logger LOG = LoggerFactory.getLogger(BankClient.class);
 
   private final RestTemplate restTemplate;
   private final String bankApiUrl;
@@ -41,9 +45,14 @@ public class BankClient {
     HttpEntity<BankRequest> entity = new HttpEntity<>(bankRequest, headers);
 
     try {
+      LOG.debug("Sending payment request to bank amount={} currency={}", request.getAmount(),
+          request.getCurrency());
       ResponseEntity<BankResponse> response = restTemplate.postForEntity(bankApiUrl, entity,
           BankResponse.class);
-      return response.getBody();
+      BankResponse bankResponse = response.getBody();
+      LOG.debug("Received bank payment response authorized={}",
+          bankResponse != null ? bankResponse.getAuthorized() : null);
+      return bankResponse;
     } catch (HttpClientErrorException.BadRequest e) {
       throw new InvalidBankRequestException();
     } catch (HttpServerErrorException.ServiceUnavailable e) {

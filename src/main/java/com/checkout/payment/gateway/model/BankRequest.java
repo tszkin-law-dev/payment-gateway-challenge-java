@@ -7,7 +7,7 @@ import lombok.ToString;
 
 @Getter
 @Builder(toBuilder = true)
-@ToString(exclude = {"cardNumber", "cvv"})
+@ToString(exclude = {"cardNumber", "expiryDate", "cvv"})
 public class BankRequest {
 
   @JsonProperty("card_number")

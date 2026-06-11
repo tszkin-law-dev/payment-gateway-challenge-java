@@ -8,7 +8,7 @@ import lombok.ToString;
 
 @Getter
 @Builder(toBuilder = true)
-@ToString
+@ToString(exclude = {"expiryMonth", "expiryYear"})
 public class PaymentResponse {
 
   private UUID id;

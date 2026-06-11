@@ -26,7 +26,7 @@ public class PaymentGatewayService {
   }
 
   public PaymentResponse getPaymentById(UUID id) {
-    LOG.debug("Requesting access to payment with ID {}", id);
+    LOG.debug("Retrieving payment id={}", id);
     return paymentsRepository.get(id)
         .orElseThrow(PaymentNotFoundException::new);
   }
@@ -48,6 +48,8 @@ public class PaymentGatewayService {
         .build();
 
     paymentsRepository.add(response);
+    LOG.debug("Payment processed id={} status={} amount={} currency={}", response.getId(),
+        response.getStatus(), response.getAmount(), response.getCurrency());
 
     return response;
   }

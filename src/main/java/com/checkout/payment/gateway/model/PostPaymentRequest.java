@@ -16,7 +16,7 @@ import lombok.extern.jackson.Jacksonized;
 @Getter
 @Builder(toBuilder = true)
 @Jacksonized
-@ToString(exclude = {"cardNumber", "cvv"})
+@ToString(exclude = {"cardNumber", "expiryMonth", "expiryYear", "cvv"})
 @ValidExpiryDate
 public class PostPaymentRequest implements Serializable {
 
