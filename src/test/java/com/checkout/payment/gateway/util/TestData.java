@@ -84,6 +84,12 @@ public class TestData {
         .build();
   }
 
+  public PostPaymentRequest invalidExpiryYearPostPaymentRequest() {
+    return validPostPaymentRequest().toBuilder()
+        .expiryYear(1999)
+        .build();
+  }
+
   public PostPaymentRequest invalidExpiryDatePostPaymentRequest() {
     return validPostPaymentRequest().toBuilder()
         .expiryMonth(1)

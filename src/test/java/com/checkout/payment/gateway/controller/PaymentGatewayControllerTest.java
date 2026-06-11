@@ -18,6 +18,7 @@ import com.checkout.payment.gateway.model.PostPaymentRequest;
 import com.checkout.payment.gateway.service.PaymentGatewayService;
 import com.checkout.payment.gateway.util.TestData;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.YearMonth;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -45,7 +46,7 @@ class PaymentGatewayControllerTest {
   class GetPaymentEventById {
 
     @Test
-    void whenRequestPaymentIdExistThen200AndPaymentReturned() throws Exception {
+    void whenPaymentIdExistThen200AndPaymentReturned() throws Exception {
       PaymentResponse expected = TestData.validPaymentResponse();
 
       when(paymentGatewayService.getPaymentById(expected.getId())).thenReturn(expected);
@@ -63,7 +64,7 @@ class PaymentGatewayControllerTest {
     }
 
     @Test
-    void whenRequestPaymentIdDoesNotExistThen404() throws Exception {
+    void whenPaymentIdDoesNotExistThen404() throws Exception {
       UUID nonExistingId = UUID.randomUUID();
 
       when(paymentGatewayService.getPaymentById(nonExistingId)).thenThrow(
@@ -76,7 +77,7 @@ class PaymentGatewayControllerTest {
     }
 
     @Test
-    void whenGetPaymentWithInvalidIdThen400AndServiceNotCalled() throws Exception {
+    void whenPaymentIdInvalidThen400AndServiceNotCalled() throws Exception {
       mvc.perform(get(BASE_URL + "/invalid-uuid")).andExpect(status().isBadRequest()).andExpect(
           jsonPath("$.message").value("Invalid type for parameter 'id'. Expected type: UUID."));
 
@@ -89,7 +90,7 @@ class PaymentGatewayControllerTest {
   class PostPayment {
 
     @Test
-    void whenPostValidPaymentThen201AndPaymentReturned() throws Exception {
+    void whenPaymentRequestValidThen201AndPaymentReturned() throws Exception {
       PostPaymentRequest req = TestData.validPostPaymentRequest();
       PaymentResponse expected = TestData.validPaymentResponse();
 
@@ -102,6 +103,33 @@ class PaymentGatewayControllerTest {
           .andExpect(jsonPath("$.cardNumberLastFour").value(expected.getCardNumberLastFour()))
           .andExpect(jsonPath("$.expiryMonth").value(expected.getExpiryMonth()))
           .andExpect(jsonPath("$.expiryYear").value(expected.getExpiryYear()))
+          .andExpect(jsonPath("$.currency").value(expected.getCurrency()))
+          .andExpect(jsonPath("$.amount").value(expected.getAmount()));
+
+      verify(paymentGatewayService).processPayment(any());
+    }
+
+    @Test
+    void whenExpiryDateIsCurrentMonthThenRequestIsAccepted() throws Exception {
+      PostPaymentRequest req = TestData.validPostPaymentRequest().toBuilder()
+          .expiryMonth(YearMonth.now().getMonthValue())
+          .expiryYear(YearMonth.now().getYear())
+          .build();
+
+      PaymentResponse expected = TestData.validPaymentResponse().toBuilder()
+          .expiryMonth(req.getExpiryMonth())
+          .expiryYear(req.getExpiryYear())
+          .build();
+
+      when(paymentGatewayService.processPayment(any())).thenReturn(expected);
+
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
+              .content(objectMapper.writeValueAsString(req))).andExpect(status().isCreated())
+          .andExpect(jsonPath("$.id").value(expected.getId().toString()))
+          .andExpect(jsonPath("$.status").value(expected.getStatus()))
+          .andExpect(jsonPath("$.cardNumberLastFour").value(expected.getCardNumberLastFour()))
+          .andExpect(jsonPath("$.expiryMonth").value(req.getExpiryMonth()))
+          .andExpect(jsonPath("$.expiryYear").value(req.getExpiryYear()))
           .andExpect(jsonPath("$.currency").value(expected.getCurrency()))
           .andExpect(jsonPath("$.amount").value(expected.getAmount()));
 
@@ -187,12 +215,23 @@ class PaymentGatewayControllerTest {
     }
 
     @Test
+    void whenInvalidExpiryYearThen400AndServiceNotCalled() throws Exception {
+      PostPaymentRequest req = TestData.invalidExpiryYearPostPaymentRequest();
+
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
+              .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.message").value("Expiry year must be between 2000 and 2099"));
+
+      verify(paymentGatewayService, never()).processPayment(any());
+    }
+
+    @Test
     void whenExpiryInPastThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.invalidExpiryDatePostPaymentRequest();
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
-          .andExpect(jsonPath("$.message").value("Expiry date must be in the future"));
+          .andExpect(jsonPath("$.message").value("Expiry date must not be in the past"));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }

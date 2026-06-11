@@ -25,8 +25,12 @@ public class ExpiryDateValidator implements
       return true;
     }
 
+    if (expiryYear < 2000 || expiryYear > 2099) {
+      return true;
+    }
+
     YearMonth expiry = YearMonth.of(request.getExpiryYear(), request.getExpiryMonth());
 
-    return expiry.isAfter(YearMonth.now());
+    return !expiry.isBefore(YearMonth.now());
   }
 }

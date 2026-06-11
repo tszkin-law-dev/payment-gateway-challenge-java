@@ -33,6 +33,8 @@ public class PostPaymentRequest implements Serializable {
 
   @JsonProperty("expiry_year")
   @NotNull(message = "Expiry year is required")
+  @Min(value = 2000, message = "Expiry year must be between 2000 and 2099")
+  @Max(value = 2099, message = "Expiry year must be between 2000 and 2099")
   private Integer expiryYear;
 
   @NotBlank(message = "Currency is required")
