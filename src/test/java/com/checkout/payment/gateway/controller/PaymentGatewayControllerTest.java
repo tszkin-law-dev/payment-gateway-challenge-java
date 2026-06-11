@@ -12,6 +12,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.checkout.payment.gateway.exception.BankUnavailableException;
+import com.checkout.payment.gateway.exception.InvalidBankRequestException;
 import com.checkout.payment.gateway.exception.PaymentNotFoundException;
 import com.checkout.payment.gateway.model.PaymentResponse;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
@@ -71,6 +73,7 @@ class PaymentGatewayControllerTest {
           new PaymentNotFoundException("Payment not found"));
 
       mvc.perform(get(BASE_URL + "/" + nonExistingId)).andExpect(status().isNotFound())
+          .andExpect(jsonPath("$.status").doesNotExist())
           .andExpect(jsonPath("$.message").value("Payment not found"));
 
       verify(paymentGatewayService, times(1)).getPaymentById(nonExistingId);
@@ -78,8 +81,10 @@ class PaymentGatewayControllerTest {
 
     @Test
     void whenPaymentIdInvalidThen400AndServiceNotCalled() throws Exception {
-      mvc.perform(get(BASE_URL + "/invalid-uuid")).andExpect(status().isBadRequest()).andExpect(
-          jsonPath("$.message").value("Invalid type for parameter 'id'. Expected type: UUID."));
+      mvc.perform(get(BASE_URL + "/invalid-uuid")).andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").doesNotExist())
+          .andExpect(
+              jsonPath("$.message").value("Invalid type for parameter 'id'. Expected type: UUID."));
 
       verify(paymentGatewayService, never()).getPaymentById(any());
     }
@@ -352,5 +357,40 @@ class PaymentGatewayControllerTest {
       verify(paymentGatewayService, never()).processPayment(any());
     }
 
+    @Test
+    void whenBankClientThrowsInvalidBankRequestExceptionThen500AndErrorMessageReturned()
+        throws Exception {
+      PostPaymentRequest req = TestData.validPostPaymentRequest();
+
+      when(paymentGatewayService.processPayment(any())).thenThrow(
+          new InvalidBankRequestException("Invalid request to bank API"));
+
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
+              .content(objectMapper.writeValueAsString(req)))
+          .andExpect(status().isInternalServerError())
+          .andExpect(jsonPath("$.status").doesNotExist())
+          .andExpect(
+              jsonPath("$.message").value("Invalid request to bank API"));
+
+      verify(paymentGatewayService).processPayment(any());
+    }
+
+    @Test
+    void whenBankClientThrowsBankUnavailableExceptionThen503AndErrorMessageReturned()
+        throws Exception {
+      PostPaymentRequest req = TestData.validPostPaymentRequest();
+
+      when(paymentGatewayService.processPayment(any())).thenThrow(
+          new BankUnavailableException("Bank API is currently unavailable"));
+
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
+              .content(objectMapper.writeValueAsString(req)))
+          .andExpect(status().isServiceUnavailable())
+          .andExpect(jsonPath("$.status").doesNotExist())
+          .andExpect(
+              jsonPath("$.message").value("Bank API is currently unavailable"));
+
+      verify(paymentGatewayService).processPayment(any());
+    }
   }
 }
