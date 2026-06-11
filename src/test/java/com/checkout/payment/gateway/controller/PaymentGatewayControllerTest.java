@@ -147,7 +147,7 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON))
           .andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Invalid request body."));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_REQUEST_BODY));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -162,7 +162,7 @@ class PaymentGatewayControllerTest {
                   """))
           .andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Invalid request body."));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_REQUEST_BODY));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -178,7 +178,7 @@ class PaymentGatewayControllerTest {
                   """))
           .andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Invalid request body."));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_REQUEST_BODY));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }

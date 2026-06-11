@@ -16,6 +16,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import com.checkout.payment.gateway.exception.BankUnavailableException;
+import com.checkout.payment.gateway.exception.ErrorMessages;
 import com.checkout.payment.gateway.exception.InvalidBankRequestException;
 import com.checkout.payment.gateway.model.BankResponse;
 import com.checkout.payment.gateway.util.TestData;
@@ -97,7 +98,7 @@ class BankClientTest {
 
     assertThatThrownBy(
         () -> bankClient.processPayment(TestData.validPostPaymentRequest())).isInstanceOf(
-        InvalidBankRequestException.class).hasMessage("Invalid request to bank API");
+        InvalidBankRequestException.class).hasMessage(ErrorMessages.INVALID_BANK_REQUEST);
 
     server.verify();
   }
@@ -109,7 +110,7 @@ class BankClientTest {
 
     assertThatThrownBy(
         () -> bankClient.processPayment(TestData.validPostPaymentRequest())).isInstanceOf(
-        BankUnavailableException.class).hasMessage("Bank API is currently unavailable");
+        BankUnavailableException.class).hasMessage(ErrorMessages.BANK_API_UNAVAILABLE);
 
     server.verify();
   }
@@ -123,6 +124,6 @@ class BankClientTest {
 
     assertThatThrownBy(
         () -> bankClient.processPayment(TestData.validPostPaymentRequest())).isInstanceOf(
-        BankUnavailableException.class).hasMessage("Unable to reach bank API");
+        BankUnavailableException.class).hasMessage(ErrorMessages.BANK_API_UNREACHABLE);
   }
 }
