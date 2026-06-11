@@ -4,7 +4,6 @@ package com.checkout.payment.gateway.controller;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -62,7 +61,7 @@ class PaymentGatewayControllerTest {
           .andExpect(jsonPath("$.currency").value(expected.getCurrency()))
           .andExpect(jsonPath("$.amount").value(expected.getAmount()));
 
-      verify(paymentGatewayService, times(1)).getPaymentById(expected.getId());
+      verify(paymentGatewayService).getPaymentById(expected.getId());
     }
 
     @Test
@@ -76,7 +75,7 @@ class PaymentGatewayControllerTest {
           .andExpect(jsonPath("$.status").doesNotExist())
           .andExpect(jsonPath("$.message").value("Payment not found"));
 
-      verify(paymentGatewayService, times(1)).getPaymentById(nonExistingId);
+      verify(paymentGatewayService).getPaymentById(nonExistingId);
     }
 
     @Test
@@ -358,7 +357,7 @@ class PaymentGatewayControllerTest {
     }
 
     @Test
-    void whenBankClientThrowsInvalidBankRequestExceptionThen500AndErrorMessageReturned()
+    void whenServiceThrowsInvalidBankRequestExceptionThen500AndErrorMessageReturned()
         throws Exception {
       PostPaymentRequest req = TestData.validPostPaymentRequest();
 
@@ -376,7 +375,7 @@ class PaymentGatewayControllerTest {
     }
 
     @Test
-    void whenBankClientThrowsBankUnavailableExceptionThen503AndErrorMessageReturned()
+    void whenServiceThrowsBankUnavailableExceptionThen503AndErrorMessageReturned()
         throws Exception {
       PostPaymentRequest req = TestData.validPostPaymentRequest();
 
