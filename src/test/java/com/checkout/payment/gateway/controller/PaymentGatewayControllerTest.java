@@ -137,6 +137,44 @@ class PaymentGatewayControllerTest {
     }
 
     @Test
+    void whenRequestBodyIsEmptyThen400AndServiceNotCalled() throws Exception {
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.message").value("Invalid request body."));
+
+      verify(paymentGatewayService, never()).processPayment(any());
+    }
+
+    @Test
+    void whenRequestBodyMalformedJsonThen400AndServiceNotCalled() throws Exception {
+      mvc.perform(post(BASE_URL)
+              .contentType(MediaType.APPLICATION_JSON)
+              .content("""
+                  {
+                    "card_number": "4591228761000177",
+                  """))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.message").value("Invalid request body."));
+
+      verify(paymentGatewayService, never()).processPayment(any());
+    }
+
+    @Test
+    void whenRequestBodyHasWrongFieldTypeThen400AndServiceNotCalled() throws Exception {
+      mvc.perform(post(BASE_URL)
+              .contentType(MediaType.APPLICATION_JSON)
+              .content("""
+                  {
+                    "amount": "one",
+                  }
+                  """))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.message").value("Invalid request body."));
+
+      verify(paymentGatewayService, never()).processPayment(any());
+    }
+
+    @Test
     void whenMissingCardNumberThen400AndServiceNotCalled() throws Exception {
       PostPaymentRequest req = TestData.missingCardNumberPostPaymentRequest();
 
