@@ -10,7 +10,7 @@ import lombok.extern.jackson.Jacksonized;
 @Getter
 @Builder(toBuilder = true)
 @Jacksonized
-@ToString
+@ToString(exclude = {"authorizationCode"})
 public class BankResponse {
 
   private Boolean authorized;
