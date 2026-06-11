@@ -51,8 +51,8 @@ public class CommonExceptionHandler {
   public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(
       HttpMessageNotReadableException ex) {
     LOG.error("Exception happened", ex);
-    String message = "Invalid request body.";
-    return new ResponseEntity<>(ErrorResponse.rejected(message), HttpStatus.BAD_REQUEST);
+    return new ResponseEntity<>(ErrorResponse.rejected(ErrorMessages.INVALID_REQUEST_BODY),
+        HttpStatus.BAD_REQUEST);
   }
 
   @ExceptionHandler(BankUnavailableException.class)

@@ -45,11 +45,11 @@ public class BankClient {
           BankResponse.class);
       return response.getBody();
     } catch (HttpClientErrorException.BadRequest e) {
-      throw new InvalidBankRequestException("Invalid request to bank API");
+      throw new InvalidBankRequestException();
     } catch (HttpServerErrorException.ServiceUnavailable e) {
-      throw new BankUnavailableException("Bank API is currently unavailable");
+      throw BankUnavailableException.serviceUnavailable();
     } catch (ResourceAccessException e) {
-      throw new BankUnavailableException("Unable to reach bank API");
+      throw BankUnavailableException.unreachable();
     }
   }
 }

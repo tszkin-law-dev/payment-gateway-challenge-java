@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import com.checkout.payment.gateway.client.BankClient;
 import com.checkout.payment.gateway.enums.PaymentStatus;
 import com.checkout.payment.gateway.exception.BankUnavailableException;
+import com.checkout.payment.gateway.exception.ErrorMessages;
 import com.checkout.payment.gateway.exception.InvalidBankRequestException;
 import com.checkout.payment.gateway.exception.PaymentNotFoundException;
 import com.checkout.payment.gateway.model.BankResponse;
@@ -64,7 +65,7 @@ class PaymentGatewayServiceTest {
 
       PaymentNotFoundException exception = assertThrows(PaymentNotFoundException.class,
           () -> paymentGatewayService.getPaymentById(nonExistingId));
-      assertEquals("Payment not found", exception.getMessage());
+      assertEquals(ErrorMessages.PAYMENT_NOT_FOUND, exception.getMessage());
       verify(paymentsRepository, times(1)).get(nonExistingId);
     }
   }
@@ -122,11 +123,11 @@ class PaymentGatewayServiceTest {
       PostPaymentRequest request = TestData.validPostPaymentRequest();
 
       when(bankClient.processPayment(request)).thenThrow(
-          new InvalidBankRequestException("Invalid request to bank API"));
+          new InvalidBankRequestException());
 
       InvalidBankRequestException ex = assertThrows(InvalidBankRequestException.class,
           () -> paymentGatewayService.processPayment(request));
-      assertEquals("Invalid request to bank API", ex.getMessage());
+      assertEquals(ErrorMessages.INVALID_BANK_REQUEST, ex.getMessage());
 
       verify(bankClient, times(1)).processPayment(request);
       verify(paymentsRepository, never()).add(any());
@@ -137,11 +138,11 @@ class PaymentGatewayServiceTest {
       PostPaymentRequest request = TestData.validPostPaymentRequest();
 
       when(bankClient.processPayment(request)).thenThrow(
-          new BankUnavailableException("Bank API is currently unavailable"));
+          BankUnavailableException.serviceUnavailable());
 
       BankUnavailableException ex = assertThrows(BankUnavailableException.class,
           () -> paymentGatewayService.processPayment(request));
-      assertEquals("Bank API is currently unavailable", ex.getMessage());
+      assertEquals(ErrorMessages.BANK_API_UNAVAILABLE, ex.getMessage());
 
       verify(bankClient, times(1)).processPayment(request);
       verify(paymentsRepository, never()).add(any());
@@ -152,11 +153,11 @@ class PaymentGatewayServiceTest {
       PostPaymentRequest request = TestData.validPostPaymentRequest();
 
       when(bankClient.processPayment(request)).thenThrow(
-          new BankUnavailableException("Unable to reach bank API"));
+          BankUnavailableException.unreachable());
 
       BankUnavailableException ex = assertThrows(BankUnavailableException.class,
           () -> paymentGatewayService.processPayment(request));
-      assertEquals("Unable to reach bank API", ex.getMessage());
+      assertEquals(ErrorMessages.BANK_API_UNREACHABLE, ex.getMessage());
 
       verify(bankClient, times(1)).processPayment(request);
       verify(paymentsRepository, never()).add(any());
