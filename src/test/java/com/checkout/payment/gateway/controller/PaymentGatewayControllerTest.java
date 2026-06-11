@@ -165,7 +165,7 @@ class PaymentGatewayControllerTest {
               .contentType(MediaType.APPLICATION_JSON)
               .content("""
                   {
-                    "amount": "one",
+                    "amount": "one"
                   }
                   """))
           .andExpect(status().isBadRequest())
