@@ -19,6 +19,7 @@ import com.checkout.payment.gateway.model.BankResponse;
 import com.checkout.payment.gateway.model.PaymentResponse;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
 import com.checkout.payment.gateway.repository.PaymentsRepository;
+import com.checkout.payment.gateway.util.CardDetailsFormatter;
 import com.checkout.payment.gateway.util.TestData;
 import java.util.Optional;
 import java.util.UUID;
@@ -85,7 +86,7 @@ class PaymentGatewayServiceTest {
 
       assertThat(result.getId()).isNotNull();
       assertEquals(PaymentStatus.AUTHORIZED, result.getStatus());
-      assertEquals(request.getCardNumber().substring(request.getCardNumber().length() - 4),
+      assertEquals(CardDetailsFormatter.getLastFourDigits(request.getCardNumber()),
           result.getCardNumberLastFour());
       assertEquals(request.getExpiryMonth(), result.getExpiryMonth());
       assertEquals(request.getExpiryYear(), result.getExpiryYear());
@@ -107,7 +108,7 @@ class PaymentGatewayServiceTest {
 
       assertThat(result.getId()).isNotNull();
       assertEquals(PaymentStatus.DECLINED, result.getStatus());
-      assertEquals(request.getCardNumber().substring(request.getCardNumber().length() - 4),
+      assertEquals(CardDetailsFormatter.getLastFourDigits(request.getCardNumber()),
           result.getCardNumberLastFour());
       assertEquals(request.getExpiryMonth(), result.getExpiryMonth());
       assertEquals(request.getExpiryYear(), result.getExpiryYear());

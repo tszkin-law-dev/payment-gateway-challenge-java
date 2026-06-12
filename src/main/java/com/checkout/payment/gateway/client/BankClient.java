@@ -5,6 +5,7 @@ import com.checkout.payment.gateway.exception.InvalidBankRequestException;
 import com.checkout.payment.gateway.model.BankRequest;
 import com.checkout.payment.gateway.model.BankResponse;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
+import com.checkout.payment.gateway.util.CardDetailsFormatter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,7 +35,8 @@ public class BankClient {
   public BankResponse processPayment(PostPaymentRequest request) {
     BankRequest bankRequest = BankRequest.builder()
         .cardNumber(request.getCardNumber())
-        .expiryDate(String.format("%02d/%d", request.getExpiryMonth(), request.getExpiryYear()))
+        .expiryDate(CardDetailsFormatter.formatExpiryDate(request.getExpiryMonth(),
+            request.getExpiryYear()))
         .currency(request.getCurrency())
         .amount(request.getAmount())
         .cvv(request.getCvv())

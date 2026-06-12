@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.checkout.payment.gateway.enums.PaymentStatus;
 import com.checkout.payment.gateway.model.PaymentResponse;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
+import com.checkout.payment.gateway.util.CardDetailsFormatter;
 import com.checkout.payment.gateway.util.TestData;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.UUID;
@@ -74,7 +75,7 @@ class PaymentGatewayIntegrationTest {
             "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")))
         .andExpect(jsonPath("$.status").value(PaymentStatus.AUTHORIZED.getName())).andExpect(
             jsonPath("$.card_number_last_four").value(
-                request.getCardNumber().substring(request.getCardNumber().length() - 4)))
+                CardDetailsFormatter.getLastFourDigits(request.getCardNumber())))
         .andExpect(jsonPath("$.expiry_month").value(request.getExpiryMonth()))
         .andExpect(jsonPath("$.expiry_year").value(request.getExpiryYear()))
         .andExpect(jsonPath("$.currency").value(request.getCurrency()))
@@ -114,7 +115,7 @@ class PaymentGatewayIntegrationTest {
             "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")))
         .andExpect(jsonPath("$.status").value(PaymentStatus.DECLINED.getName())).andExpect(
             jsonPath("$.card_number_last_four").value(
-                request.getCardNumber().substring(request.getCardNumber().length() - 4)))
+                CardDetailsFormatter.getLastFourDigits(request.getCardNumber())))
         .andExpect(jsonPath("$.expiry_month").value(request.getExpiryMonth()))
         .andExpect(jsonPath("$.expiry_year").value(request.getExpiryYear()))
         .andExpect(jsonPath("$.currency").value(request.getCurrency()))

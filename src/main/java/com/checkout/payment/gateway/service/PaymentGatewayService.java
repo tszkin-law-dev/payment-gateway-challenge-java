@@ -7,6 +7,7 @@ import com.checkout.payment.gateway.model.BankResponse;
 import com.checkout.payment.gateway.model.PaymentResponse;
 import com.checkout.payment.gateway.model.PostPaymentRequest;
 import com.checkout.payment.gateway.repository.PaymentsRepository;
+import com.checkout.payment.gateway.util.CardDetailsFormatter;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,7 +41,7 @@ public class PaymentGatewayService {
     PaymentResponse response = PaymentResponse.builder()
         .id(UUID.randomUUID())
         .status(status)
-        .cardNumberLastFour(request.getCardNumber().substring(request.getCardNumber().length() - 4))
+        .cardNumberLastFour(CardDetailsFormatter.getLastFourDigits(request.getCardNumber()))
         .expiryMonth(request.getExpiryMonth())
         .expiryYear(request.getExpiryYear())
         .currency(request.getCurrency())
