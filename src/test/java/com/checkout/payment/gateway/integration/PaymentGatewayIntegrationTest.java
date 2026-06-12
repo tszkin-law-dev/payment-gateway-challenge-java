@@ -73,10 +73,10 @@ class PaymentGatewayIntegrationTest {
         .andExpect(jsonPath("$.id").value(matchesPattern(
             "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")))
         .andExpect(jsonPath("$.status").value(PaymentStatus.AUTHORIZED.getName())).andExpect(
-            jsonPath("$.cardNumberLastFour").value(
+            jsonPath("$.card_number_last_four").value(
                 request.getCardNumber().substring(request.getCardNumber().length() - 4)))
-        .andExpect(jsonPath("$.expiryMonth").value(request.getExpiryMonth()))
-        .andExpect(jsonPath("$.expiryYear").value(request.getExpiryYear()))
+        .andExpect(jsonPath("$.expiry_month").value(request.getExpiryMonth()))
+        .andExpect(jsonPath("$.expiry_year").value(request.getExpiryYear()))
         .andExpect(jsonPath("$.currency").value(request.getCurrency()))
         .andExpect(jsonPath("$.amount").value(request.getAmount())).andReturn();
 
@@ -87,9 +87,9 @@ class PaymentGatewayIntegrationTest {
     mvc.perform(get(BASE_URL + "/" + postPaymentResponse.getId())).andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(postPaymentResponse.getId().toString()))
         .andExpect(jsonPath("$.status").value(postPaymentResponse.getStatus().getName())).andExpect(
-            jsonPath("$.cardNumberLastFour").value(postPaymentResponse.getCardNumberLastFour()))
-        .andExpect(jsonPath("$.expiryMonth").value(postPaymentResponse.getExpiryMonth()))
-        .andExpect(jsonPath("$.expiryYear").value(postPaymentResponse.getExpiryYear()))
+            jsonPath("$.card_number_last_four").value(postPaymentResponse.getCardNumberLastFour()))
+        .andExpect(jsonPath("$.expiry_month").value(postPaymentResponse.getExpiryMonth()))
+        .andExpect(jsonPath("$.expiry_year").value(postPaymentResponse.getExpiryYear()))
         .andExpect(jsonPath("$.currency").value(postPaymentResponse.getCurrency()))
         .andExpect(jsonPath("$.amount").value(postPaymentResponse.getAmount()));
 
@@ -113,10 +113,10 @@ class PaymentGatewayIntegrationTest {
         .andExpect(jsonPath("$.id").value(matchesPattern(
             "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")))
         .andExpect(jsonPath("$.status").value(PaymentStatus.DECLINED.getName())).andExpect(
-            jsonPath("$.cardNumberLastFour").value(
+            jsonPath("$.card_number_last_four").value(
                 request.getCardNumber().substring(request.getCardNumber().length() - 4)))
-        .andExpect(jsonPath("$.expiryMonth").value(request.getExpiryMonth()))
-        .andExpect(jsonPath("$.expiryYear").value(request.getExpiryYear()))
+        .andExpect(jsonPath("$.expiry_month").value(request.getExpiryMonth()))
+        .andExpect(jsonPath("$.expiry_year").value(request.getExpiryYear()))
         .andExpect(jsonPath("$.currency").value(request.getCurrency()))
         .andExpect(jsonPath("$.amount").value(request.getAmount())).andReturn();
 
@@ -127,9 +127,9 @@ class PaymentGatewayIntegrationTest {
     mvc.perform(get(BASE_URL + "/" + postPaymentResponse.getId())).andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(postPaymentResponse.getId().toString()))
         .andExpect(jsonPath("$.status").value(postPaymentResponse.getStatus().getName())).andExpect(
-            jsonPath("$.cardNumberLastFour").value(postPaymentResponse.getCardNumberLastFour()))
-        .andExpect(jsonPath("$.expiryMonth").value(postPaymentResponse.getExpiryMonth()))
-        .andExpect(jsonPath("$.expiryYear").value(postPaymentResponse.getExpiryYear()))
+            jsonPath("$.card_number_last_four").value(postPaymentResponse.getCardNumberLastFour()))
+        .andExpect(jsonPath("$.expiry_month").value(postPaymentResponse.getExpiryMonth()))
+        .andExpect(jsonPath("$.expiry_year").value(postPaymentResponse.getExpiryYear()))
         .andExpect(jsonPath("$.currency").value(postPaymentResponse.getCurrency()))
         .andExpect(jsonPath("$.amount").value(postPaymentResponse.getAmount()));
 

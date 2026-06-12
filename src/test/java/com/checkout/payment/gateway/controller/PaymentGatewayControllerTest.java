@@ -58,9 +58,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(get(BASE_URL + "/" + expected.getId())).andExpect(status().isOk())
           .andExpect(jsonPath("$.id").value(expected.getId().toString()))
           .andExpect(jsonPath("$.status").value(expected.getStatus().getName()))
-          .andExpect(jsonPath("$.cardNumberLastFour").value(expected.getCardNumberLastFour()))
-          .andExpect(jsonPath("$.expiryMonth").value(expected.getExpiryMonth()))
-          .andExpect(jsonPath("$.expiryYear").value(expected.getExpiryYear()))
+          .andExpect(jsonPath("$.card_number_last_four").value(expected.getCardNumberLastFour()))
+          .andExpect(jsonPath("$.expiry_month").value(expected.getExpiryMonth()))
+          .andExpect(jsonPath("$.expiry_year").value(expected.getExpiryYear()))
           .andExpect(jsonPath("$.currency").value(expected.getCurrency()))
           .andExpect(jsonPath("$.amount").value(expected.getAmount()));
 
@@ -109,9 +109,9 @@ class PaymentGatewayControllerTest {
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isCreated())
           .andExpect(jsonPath("$.id").value(expected.getId().toString()))
           .andExpect(jsonPath("$.status").value(expected.getStatus().getName()))
-          .andExpect(jsonPath("$.cardNumberLastFour").value(expected.getCardNumberLastFour()))
-          .andExpect(jsonPath("$.expiryMonth").value(expected.getExpiryMonth()))
-          .andExpect(jsonPath("$.expiryYear").value(expected.getExpiryYear()))
+          .andExpect(jsonPath("$.card_number_last_four").value(expected.getCardNumberLastFour()))
+          .andExpect(jsonPath("$.expiry_month").value(expected.getExpiryMonth()))
+          .andExpect(jsonPath("$.expiry_year").value(expected.getExpiryYear()))
           .andExpect(jsonPath("$.currency").value(expected.getCurrency()))
           .andExpect(jsonPath("$.amount").value(expected.getAmount()));
 
@@ -133,9 +133,9 @@ class PaymentGatewayControllerTest {
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isCreated())
           .andExpect(jsonPath("$.id").value(expected.getId().toString()))
           .andExpect(jsonPath("$.status").value(expected.getStatus().getName()))
-          .andExpect(jsonPath("$.cardNumberLastFour").value(expected.getCardNumberLastFour()))
-          .andExpect(jsonPath("$.expiryMonth").value(req.getExpiryMonth()))
-          .andExpect(jsonPath("$.expiryYear").value(req.getExpiryYear()))
+          .andExpect(jsonPath("$.card_number_last_four").value(expected.getCardNumberLastFour()))
+          .andExpect(jsonPath("$.expiry_month").value(req.getExpiryMonth()))
+          .andExpect(jsonPath("$.expiry_year").value(req.getExpiryYear()))
           .andExpect(jsonPath("$.currency").value(expected.getCurrency()))
           .andExpect(jsonPath("$.amount").value(expected.getAmount()));
 
