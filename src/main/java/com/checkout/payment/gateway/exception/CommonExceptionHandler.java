@@ -2,8 +2,8 @@ package com.checkout.payment.gateway.exception;
 
 import com.checkout.payment.gateway.model.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -48,10 +48,12 @@ public class CommonExceptionHandler {
     LOG.warn("Payment request validation failed method={} path={} errorCount={} status={}",
         request.getMethod(), request.getRequestURI(), ex.getBindingResult().getErrorCount(),
         HttpStatus.BAD_REQUEST.value());
-    String message = ex.getBindingResult().getAllErrors().stream()
+    List<String> errors = ex.getBindingResult().getAllErrors().stream()
         .map(ObjectError::getDefaultMessage).filter(Objects::nonNull)
-        .collect(Collectors.joining(" | "));
-    return new ResponseEntity<>(ErrorResponse.rejected(message), HttpStatus.BAD_REQUEST);
+        .toList();
+    return new ResponseEntity<>(
+        ErrorResponse.rejected(ErrorMessages.INVALID_PAYMENT_REQUEST, errors),
+        HttpStatus.BAD_REQUEST);
   }
 
   @ExceptionHandler(HttpMessageNotReadableException.class)

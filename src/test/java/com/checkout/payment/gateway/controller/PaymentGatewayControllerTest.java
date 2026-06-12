@@ -1,7 +1,8 @@
 package com.checkout.payment.gateway.controller;
 
 
-import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -75,7 +76,8 @@ class PaymentGatewayControllerTest {
 
       mvc.perform(get(BASE_URL + "/" + nonExistingId)).andExpect(status().isNotFound())
           .andExpect(jsonPath("$.status").doesNotExist())
-          .andExpect(jsonPath("$.message").value(ErrorMessages.PAYMENT_NOT_FOUND));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.PAYMENT_NOT_FOUND))
+          .andExpect(jsonPath("$.errors").doesNotExist());
 
       verify(paymentGatewayService).getPaymentById(nonExistingId);
     }
@@ -85,7 +87,8 @@ class PaymentGatewayControllerTest {
       mvc.perform(get(BASE_URL + "/invalid-uuid")).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").doesNotExist())
           .andExpect(
-              jsonPath("$.message").value("Invalid type for parameter 'id'. Expected type: UUID."));
+              jsonPath("$.message").value("Invalid type for parameter 'id'. Expected type: UUID."))
+          .andExpect(jsonPath("$.errors").doesNotExist());
 
       verify(paymentGatewayService, never()).getPaymentById(any());
     }
@@ -118,14 +121,11 @@ class PaymentGatewayControllerTest {
     @Test
     void whenExpiryDateIsCurrentMonthThenRequestIsAccepted() throws Exception {
       PostPaymentRequest req = TestData.validPostPaymentRequest().toBuilder()
-          .expiryMonth(YearMonth.now().getMonthValue())
-          .expiryYear(YearMonth.now().getYear())
+          .expiryMonth(YearMonth.now().getMonthValue()).expiryYear(YearMonth.now().getYear())
           .build();
 
       PaymentResponse expected = TestData.validPaymentResponse().toBuilder()
-          .expiryMonth(req.getExpiryMonth())
-          .expiryYear(req.getExpiryYear())
-          .build();
+          .expiryMonth(req.getExpiryMonth()).expiryYear(req.getExpiryYear()).build();
 
       when(paymentGatewayService.processPayment(any())).thenReturn(expected);
 
@@ -147,38 +147,35 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON))
           .andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_REQUEST_BODY));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_REQUEST_BODY))
+          .andExpect(jsonPath("$.errors").doesNotExist());
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
 
     @Test
     void whenRequestBodyMalformedJsonThen400AndServiceNotCalled() throws Exception {
-      mvc.perform(post(BASE_URL)
-              .contentType(MediaType.APPLICATION_JSON)
-              .content("""
-                  {
-                    "card_number": "4591228761000177",
-                  """))
-          .andExpect(status().isBadRequest())
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON).content("""
+              {
+                "card_number": "4591228761000177",
+              """)).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_REQUEST_BODY));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_REQUEST_BODY))
+          .andExpect(jsonPath("$.errors").doesNotExist());
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
 
     @Test
     void whenRequestBodyHasWrongFieldTypeThen400AndServiceNotCalled() throws Exception {
-      mvc.perform(post(BASE_URL)
-              .contentType(MediaType.APPLICATION_JSON)
-              .content("""
-                  {
-                    "amount": "one"
-                  }
-                  """))
-          .andExpect(status().isBadRequest())
+      mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON).content("""
+              {
+                "amount": "one"
+              }
+              """)).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_REQUEST_BODY));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_REQUEST_BODY))
+          .andExpect(jsonPath("$.errors").doesNotExist());
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -190,7 +187,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Card number is required"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("Card number is required")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -202,8 +201,11 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value(
-              "Card number must contain only between 14 and 19 digits"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(
+              jsonPath("$.errors",
+                  hasItem("Card number must contain only between 14 and 19 digits")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -215,7 +217,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("CVV is required"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("CVV is required")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -227,7 +231,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("CVV must be 3 or 4 digits"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("CVV must be 3 or 4 digits")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -239,7 +245,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Expiry month is required"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("Expiry month is required")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -251,7 +259,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Expiry month must be between 1 and 12"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("Expiry month must be between 1 and 12")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -263,7 +273,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Expiry year is required"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("Expiry year is required")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -275,7 +287,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Expiry year must be between 2000 and 2099"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("Expiry year must be between 2000 and 2099")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -287,7 +301,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Expiry date must not be in the past"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("Expiry date must not be in the past")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -299,7 +315,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Currency is required"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("Currency is required")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -311,8 +329,10 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(
-              jsonPath("$.message").value("Currency must be one of the following: GBP, USD, EUR"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem(
+              "Currency must be one of the following: GBP, USD, EUR")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -324,7 +344,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Amount is required"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("Amount is required")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -336,7 +358,9 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message").value("Amount must be a positive integer"));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(1)))
+          .andExpect(jsonPath("$.errors", hasItem("Amount must be a positive integer")));
 
       verify(paymentGatewayService, never()).processPayment(any());
     }
@@ -348,13 +372,15 @@ class PaymentGatewayControllerTest {
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
               .content(objectMapper.writeValueAsString(req))).andExpect(status().isBadRequest())
           .andExpect(jsonPath("$.status").value(PaymentStatus.REJECTED.getName()))
-          .andExpect(jsonPath("$.message",
-              containsString("Card number must contain only between 14 and 19 digits")))
-          .andExpect(jsonPath("$.message", containsString("Expiry month must be between 1 and 12")))
-          .andExpect(jsonPath("$.message",
-              containsString("Currency must be one of the following: GBP, USD, EUR")))
-          .andExpect(jsonPath("$.message", containsString("CVV must be 3 or 4 digits")))
-          .andExpect(jsonPath("$.message", containsString("Amount must be a positive integer")));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_PAYMENT_REQUEST))
+          .andExpect(jsonPath("$.errors", hasSize(5)))
+          .andExpect(jsonPath("$.errors",
+              hasItem("Card number must contain only between 14 and 19 digits")))
+          .andExpect(jsonPath("$.errors", hasItem("Expiry month must be between 1 and 12")))
+          .andExpect(
+              jsonPath("$.errors", hasItem("Currency must be one of the following: GBP, USD, EUR")))
+          .andExpect(jsonPath("$.errors", hasItem("CVV must be 3 or 4 digits")))
+          .andExpect(jsonPath("$.errors", hasItem("Amount must be a positive integer")));
       verify(paymentGatewayService, never()).processPayment(any());
     }
 
@@ -370,8 +396,8 @@ class PaymentGatewayControllerTest {
               .content(objectMapper.writeValueAsString(req)))
           .andExpect(status().isInternalServerError())
           .andExpect(jsonPath("$.status").doesNotExist())
-          .andExpect(
-              jsonPath("$.message").value(ErrorMessages.INVALID_BANK_REQUEST));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.INVALID_BANK_REQUEST))
+          .andExpect(jsonPath("$.errors").doesNotExist());
 
       verify(paymentGatewayService).processPayment(any());
     }
@@ -385,11 +411,10 @@ class PaymentGatewayControllerTest {
           BankUnavailableException.serviceUnavailable());
 
       mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
-              .content(objectMapper.writeValueAsString(req)))
-          .andExpect(status().isServiceUnavailable())
+              .content(objectMapper.writeValueAsString(req))).andExpect(status().isServiceUnavailable())
           .andExpect(jsonPath("$.status").doesNotExist())
-          .andExpect(
-              jsonPath("$.message").value(ErrorMessages.BANK_API_UNAVAILABLE));
+          .andExpect(jsonPath("$.message").value(ErrorMessages.BANK_API_UNAVAILABLE))
+          .andExpect(jsonPath("$.errors").doesNotExist());
 
       verify(paymentGatewayService).processPayment(any());
     }
