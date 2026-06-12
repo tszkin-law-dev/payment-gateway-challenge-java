@@ -1,6 +1,5 @@
 package com.checkout.payment.gateway.controller;
 
-
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
