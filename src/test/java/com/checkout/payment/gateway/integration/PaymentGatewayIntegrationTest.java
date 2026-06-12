@@ -92,5 +92,47 @@ class PaymentGatewayIntegrationTest {
         .andExpect(jsonPath("$.expiryYear").value(postPaymentResponse.getExpiryYear()))
         .andExpect(jsonPath("$.currency").value(postPaymentResponse.getCurrency()))
         .andExpect(jsonPath("$.amount").value(postPaymentResponse.getAmount()));
+
+    server.verify();
+  }
+
+  @Test
+  void whenPaymentIsDeclinedItCanStillBeRetrieved() throws Exception {
+    PostPaymentRequest request = TestData.validPostPaymentRequest();
+
+    server.expect(once(), requestTo(bankApiUrl)).andExpect(method(HttpMethod.POST))
+        .andRespond(withSuccess("""
+            {
+              "authorized": false,
+              "authorization_code": ""
+            }
+            """, MediaType.APPLICATION_JSON));
+
+    MvcResult postResult = mvc.perform(post(BASE_URL).contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(request))).andExpect(status().isCreated())
+        .andExpect(jsonPath("$.id").value(matchesPattern(
+            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")))
+        .andExpect(jsonPath("$.status").value(PaymentStatus.DECLINED.getName())).andExpect(
+            jsonPath("$.cardNumberLastFour").value(
+                request.getCardNumber().substring(request.getCardNumber().length() - 4)))
+        .andExpect(jsonPath("$.expiryMonth").value(request.getExpiryMonth()))
+        .andExpect(jsonPath("$.expiryYear").value(request.getExpiryYear()))
+        .andExpect(jsonPath("$.currency").value(request.getCurrency()))
+        .andExpect(jsonPath("$.amount").value(request.getAmount())).andReturn();
+
+    String responseBody = postResult.getResponse().getContentAsString();
+    PaymentResponse postPaymentResponse = objectMapper.readValue(responseBody,
+        PaymentResponse.class);
+
+    mvc.perform(get(BASE_URL + "/" + postPaymentResponse.getId())).andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value(postPaymentResponse.getId().toString()))
+        .andExpect(jsonPath("$.status").value(postPaymentResponse.getStatus().getName())).andExpect(
+            jsonPath("$.cardNumberLastFour").value(postPaymentResponse.getCardNumberLastFour()))
+        .andExpect(jsonPath("$.expiryMonth").value(postPaymentResponse.getExpiryMonth()))
+        .andExpect(jsonPath("$.expiryYear").value(postPaymentResponse.getExpiryYear()))
+        .andExpect(jsonPath("$.currency").value(postPaymentResponse.getCurrency()))
+        .andExpect(jsonPath("$.amount").value(postPaymentResponse.getAmount()));
+
+    server.verify();
   }
 }
