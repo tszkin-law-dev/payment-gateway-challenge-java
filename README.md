@@ -167,16 +167,25 @@ production system, this rule would likely be driven by business policy.
 
 The code is organized into small layers with clear responsibilities.
 
-```mermaid
-flowchart TD
-  A["Merchant/API client"] --> B["PaymentGatewayController<br/>HTTP boundary and validation"]
-  B --> C["PaymentGatewayService<br/>Payment workflow"]
-  C --> D["BankClient<br/>Bank simulator HTTP integration"]
-  D --> E["Acquiring bank simulator"]
-  C --> F["PaymentsRepository<br/>In-memory payment storage"]
-  C --> G["PaymentResponse<br/>Masked payment details"]
-  B --> H["CommonExceptionHandler<br/>API error mapping"]
+```text
+Merchant/API client
+        |
+        v
+PaymentGatewayController
+        |
+        v
+PaymentGatewayService
+   |             |
+   v             v
+BankClient   PaymentsRepository
+   |
+   v
+Bank simulator
+
+Exceptions bubble up to CommonExceptionHandler for API error mapping.
 ```
+
+A detailed runtime request flow is available in [DESIGN_FLOW.md](DESIGN_FLOW.md).
 
 ### Controller Layer
 
