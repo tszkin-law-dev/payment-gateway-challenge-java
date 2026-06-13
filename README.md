@@ -210,14 +210,15 @@ flowchart TD
 
 `PaymentsRepository` stores payments in an in-memory `ConcurrentHashMap`.
 
-This is suitable for the exercise because the specification explicitly states that a real database
-is not required. In production, this would be replaced with durable storage and appropriate
-transactional guarantees.
+`ConcurrentHashMap` is used instead of a regular `HashMap` because the repository is a Spring
+singleton and can be accessed by concurrent requests. This keeps the storage implementation simple
+while avoiding basic thread-safety issues in the running application.
 
 ### Supporting Types
 
-- Request and response DTOs define the public API and bank integration contracts
-- `CommonExceptionHandler` centralizes API error mapping
+- Request and response DTOs separate the public API contract from the bank simulator contract
+- `CommonExceptionHandler` centralizes error response mapping so other layers stay focused on their
+  main responsibilities
 - `CardDetailsFormatter` centralizes small card formatting operations, such as expiry date
   formatting and last-four extraction
 - `PaymentStatus` controls the public status values: `Authorized`, `Declined`, and `Rejected`
@@ -235,6 +236,10 @@ the documented bank responses:
 Successful `200 OK` responses are assumed to follow the documented response shape. In production,
 the gateway would defensively validate unexpected successful bank responses and map malformed
 upstream responses to a controlled dependency error.
+
+The repository remains in-memory because the specification explicitly states that a real database is
+not required. In production, this would be replaced with durable storage and appropriate
+transactional guarantees.
 
 The code keeps the design simple and avoids adding features that are not required by the challenge,
 such as idempotency, authentication, persistent storage, or circuit breaking.
