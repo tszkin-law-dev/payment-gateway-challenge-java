@@ -29,7 +29,6 @@ sequenceDiagram
       Bank-->>BankClient: 200 BankResponse<br/>authorized true or false
       BankClient-->>Service: BankResponse
       Service->>Repository: add(paymentResponse)
-      Repository-->>Service: Stored payment
       Service-->>Controller: PaymentResponse
       Controller-->>Client: 201 PaymentResponse<br/>Authorized or Declined
     else Bank returns 400
